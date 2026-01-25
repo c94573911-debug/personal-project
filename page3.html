@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Rule-Based Chatbot</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Link to static CSS -->
+    <link rel="stylesheet" href="aesthethics.css">
+</head>
+<div>
+<a href= 'index.html'>
+    <button> Back home</button>
+</a>
+</div>
+
+<body class="chat-page">
+
+    <h1>Rule-Based Chatbot</h1>
+
+    <!-- Messages area -->
+    <div id="messages">
+        <!-- Messages are rendered by Flask after form submission -->
+    </div>
+
+    <!-- Form (NO JavaScript) -->
+    <form method="POST" action="/chat">
+        <input
+            type="text"
+            name="message"
+            placeholder="Say something..."
+            autocomplete="off"
+            required
+        >
+        <button type="submit">Send</button>
+    </form>
+
+</body>
+</html>

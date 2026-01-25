@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title> How Rule Based Chatbot works </title>
+    <link rel="stylesheet" href="aesthethics.css">
+</head>
+<body>
+<div>
+<a href= 'index.html'>
+    <button> Back home</button>
+</a>
+</div>
+
+<div>
+<h3><b>Importing Regular expression and random</b></h3> 
+</div>
+<div>
+<textarea readonly style="resize: none" rows="3" cols="200">
+import re
+import random
+</textarea>
+</div>
+<div>
+<p>The <code>re</code> module allows us to work with regular expressions for pattern matching, which helps identify keywords in user input. The <code>random</code> module lets us select random responses and questions to make conversations feel more natural and varied.</p>
+</div>
+
+
+<div>
+<h3><b>Creating class</b></h3>
+</div>
+<div>
+<textarea readonly style="resize: none" rows="8" cols="200">
+class RuleBot:
+    leave_commands = ('quit', 'exit', 'bye', 'goodbye', 'later', 'cya')
+    random_questions = (
+        'What is your favorite hobby?', 
+        'Which book are you reading?', 
+        'Do you like traveling?', 
+        'What is your favorite movie?')
+</textarea>
+</div>
+<div>
+<p>The <code>RuleBot</code> class defines the chatbot's behavior. It sets up exit commands (like 'quit' or 'bye') to end the conversation, and stores a list of random questions the bot can ask users to keep the conversation going.</p>
+</div>
+
+
+<div>
+<h3><b>Regular expression</b></h3>
+</div>
+<div>
+<textarea readonly style="resize: none" rows="7" cols="200">
+    def __init__(self):
+        self.introduction = {
+            'variable1': r'.*keyword.*',
+            'variable2': r'.*keyword1.*',
+            'variable3': r'.*keyword2',
+            'variable4': r'keyword3'}
+</textarea>
+</div>
+<div>
+<p>The <code>__init__</code> method initializes regex patterns that define how the chatbot recognizes different user intents. Each pattern (like 'keyword1', 'keyword2', etc.) is assigned a variable name so the bot knows which response method to trigger when it finds a match.</p>
+</div>
+
+
+<div>
+<h3><b>Greeting</b></h3>
+</div>
+<div>
+<textarea readonly style="resize: none" rows="6" cols="200">
+    def greet(self):
+        self.name = input("What's your name?\n")
+        input(f"Hi {self.name}, I am a RuleBot. Can you chat with me for a bit?\n")
+
+        self.chat()
+</textarea>
+</div>
+<div>
+<p>The <code>greet()</code> method serves as the chatbot's welcome sequence. It asks for the user's name, greets them personally, and then starts the conversation by calling the <code>chat()</code> method.</p>
+</div>
+
+
+<div>
+<h3><b>Chat</b></h3>
+</div>
+<div>
+<textarea readonly style="resize: none" rows="5" cols="200">
+    def chat(self):
+        reply = input(random.choice(self.random_questions)).lower()
+            while not self.make_exit(reply):
+                reply = input(self.match_reply(reply)).lower()
+</textarea>
+</div>
+<div>
+<p>The <code>chat()</code> method creates a conversation loop. It starts by asking a random question from the list, gets the user's input, converts it to lowercase, and then checks if it's an exit command using <code>make_exit()</code>. If not, it matches the reply to a pattern and continues the conversation.</p>
+</div>
+
+
+<div>
+<h3><b>Defining variables</b></h3>
+</div>
+<div>
+<textarea readonly style="resize: none" rows="19" cols="200">
+    def variable1(self):
+            responses = ("option1.\n", "option2!\n")
+            return random.choice(responses)
+
+    def variable2(self):
+            responses = ("option1.\n", "option2!\n")
+            return random.choice(responses)
+
+    def variable3(self):
+            responses = ("option1.\n", "option2!\n")
+            return random.choice(responses)
+    def variable4(self):
+            responses = ("option1.\n", "option2!\n")
+            return random.choice(responses)
+    
+    def no_match_intent(self):
+            responses = ("That's interesting! Tell me more.\n", "Can you explain that a bit more?\n", "I'd love to hear more about that.\n", "Can you elaborate on that?\n")
+            return random.choice(responses)  
+</textarea>
+</div>
+<div>
+<p>These methods handle specific user intents. Each method (<code>variable1</code>, <code>variable2</code>, etc.) returns a randomly selected response from a pool of predefined answers. The <code>no_match_intent()</code> method provides generic responses when the user's input doesn't match any recognized pattern.</p>
+</div>
+
+
+<div>
+<h3><b>Replying to the variables</b></h3>
+</div>
+<div>
+<textarea readonly style="resize: none" rows="15" cols="200">
+    def match_reply(self, reply):
+        for key, value in self.introduction.items(): 
+                intent = key
+                regex_pattern = value
+                found_match = re.match(regex_pattern, reply)
+                if found_match and intent == 'variable1':
+                    return self.variable1()
+                elif found_match and intent == 'variable2':
+                    return self.variable2()
+                elif found_match and intent == 'variable3':
+                    return self.variable3()
+                elif found_match and intent == 'variable4':
+                    return self.variable4()
+            return self.no_match_intent()
+</textarea>
+</div>
+<div>
+<p>The <code>match_reply()</code> method is the core of the chatbot's intelligence. It iterates through all regex patterns in the <code>introduction</code> dictionary, compares the user's reply against each pattern, and calls the appropriate response method when it finds a match. If no pattern matches, it calls <code>no_match_intent()</code> for a generic response.</p>
+</div>
+
+
+<div>
+<h3><b>Turning RuleBot into a variables (Chatbot)</b></h3>
+</div>
+<div>
+<textarea readonly style="resize: none" rows="2" cols="200">
+ChatBot = RuleBot()
+</textarea>
+</div>
+<div>
+<p>This line creates an instance of the <code>RuleBot</code> class called <code>ChatBot</code>. This object will be used throughout the program to handle all chatbot interactions.</p>
+</div> 
+
+
+<div>
+<h3><b>Responding the Message</b></h3>
+</div>
+<div>
+<textarea readonly style="resize: none" rows="9" cols="200">
+def get_response(message: str) -> str:
+   if message is None:
+        return ""
+    m = message.strip().lower()
+    for command in ChatBot.leave_commands:
+        if m == command:
+            return "Alright, talk to you later!"
+     return ChatBot.match_reply(m)
+</textarea>
+</div>
+<div>
+<p>The <code>get_response()</code> function is a wrapper that processes user messages. It converts the message to lowercase, checks if it matches any exit commands, and returns the goodbye message if it does. Otherwise, it passes the message to <code>match_reply()</code> to find an appropriate response.</p>
+</div>
+
+
+<div>
+<h3><b>Starting the ChatBot</b></h3>
+</div>
+<div>
+<textarea readonly style="resize: none" rows="2" cols="200">
+ChatBot.greet()
+</textarea>
+</div>
+<div>
+<p>This line starts the chatbot by calling the <code>greet()</code> method on the <code>ChatBot</code> instance. It triggers the welcome greeting and begins the interactive conversation with the user.</p>
+</div>
+</body>
+</html>
+
+
+    
+
+
