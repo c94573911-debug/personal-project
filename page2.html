@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title> How Rule Based Chatbot works </title>
+    <link rel="stylesheet" href="aesthethics.css">
+</head>
+<body>
+<div>
+<a href= 'index.html'>
+    <button> Back home</button>
+</a>
+</div>
+
+<div>
+<h3><b>Importing Regular expression and random</b></h3> 
+</div>
+<div>
+<textarea readonly style="resize: none" rows="3" cols="200">
+import re
+import random
+</textarea>
+</div>
+<div>
+<p>Importing the <code>re</code> module allows the code to 
+    recognize keywords and phrases of the users inputs 
+    and <code>random</code> module allows the chatbot to select 
+    responses randomly in order to make the conversation interesting.
+</p>
+</div>
+
+
+<div>
+<h3><b>Creating The RuleBot class</b></h3>
+</div>
+<div>
+<textarea readonly style="resize: none" rows="11" cols="200">
+class RuleBot:
+    leave_commands = ('quit', 'exit', 'bye', 'goodbye', 'later', 'cya', 'good bye')
+    disagreeing = ('no', 'nah', 'no thanks', 'nope', 'i rather not', 'dont feel like it')
+    roshambo = ('rock','paper','scissor')
+    random_questions = (
+        'What do you like to do in your free time?',
+        'What is your favourite game?',
+        'What do you like to eat?',
+        'Do you prefer coffee or tea?',
+        'How is your day')
+</textarea>
+</div>
+<div>
+<p>The <code>RuleBot</code> class allows it to has variable with
+    common words and phrases the user might send to the chatbot
+    so that when the user inputs these words, the chatbot can
+    recognize them and respond appropriately or variable for a response they can give out. This code contains
+    leave commands such as 'bye' or 'later' to exit the chat,
+    disagreeing like 'no' or 'nope', the choices for roshambo, 
+    and a list of questions it can give to the user to make it engaging.
+</p>
+</div>
+
+
+<div>
+<h3><b>Regular expression</b></h3>
+</div>
+<div>
+<textarea readonly style="resize: none" rows="7" cols="200">
+    def __init__(self):
+        self.introduction = {
+            'about_self': '.*you.*',
+            'play_a_game': '.*play.*',
+            'another_question': '.*other question.*',
+            'greetings' : '.*hello.*'}
+</textarea>
+</div>
+<div>
+<p> The <code>self.introduction</code> stores a dictionary of
+    regular expression patterns that activates certain responses
+    from saying keywords. the patterns match if the the word is present 
+    in some form in the user's input. For example 'about_self' is activated
+    when the user inputs any message containing the word 'you' like 'you', 'your', or 'yourself', but it can also activate from words such as 'young'.
+    </p>
+</div>
+
+<div>
+<table border="1">
+    <tr>
+        <th>Regular expression pattern</th>
+        <th>What it does</th>
+        <th>Example</th>
+    </tr>
+    <tr>
+        <td><code>'.*you.*'</code></td>
+        <td>Makes the regular expression a string</td>
+        <td><u>"About yourself"</u></td>
+    </tr>
+    <tr>
+        <td><code>'<u>.*</u>you.*'</code></td>
+        <td>allows it to match with a string behind the keyword</td>
+        <td><u>"Tell me about</u> yourself"</td>
+    </tr>
+    <tr>
+        <td><code>'.*<u>you</u>.*'</code></td>
+        <td>The keyword needed to activate</td>
+        <td>"Tell me about <u>you</u>rself"</td>
+    </tr>
+    <tr>
+        <td><code>'.*you.<u>*'</u></code></td>
+        <td>allows it to match with a string after the keyword</td>
+        <td>" Can you <u>tell me about yourself"</u></td>
+    </tr>
+</table>
+</div>
+
+
+
+<div>
+<h3><b>Defining the Responses</b></h3>
+</div>
+<div>
+<textarea readonly style="resize: none" rows="26" cols="200">
+    def greetings(self):
+        responses = (f" Hi there. Can i ask you a question? {random.choice(self.random_questions)}",f"Hello, it's nice to meet you, {random.choice(self.random_questions)}", "Hello how's your day")
+        return random.choice(responses)
+
+    def about_self(self):
+        responses = ("I am a simple chatbot.", "I am made to entertain you.")
+        return random.choice(responses)
+
+    def play_a_game(self):
+        responses = ("Let's play roshambo! Pick rock paper or scissor!", "Do you wanna play Roshambo? Pick rock, paper or scissor!")
+        return random.choice(responses)
+
+
+    def another_question(self):
+        responses = (f"Here's another question: {random.choice(self.random_questions)}", f"Sure, {random.choice(self.random_questions)}")
+        return random.choice(responses)
+
+
+    def no_match_intent(self):
+        responses = (
+            "That's interesting! Tell me more.",
+            "Why?",
+            "I don't understand, could you elaborate on that?",
+            "Can you explain more on that?")
+        return random.choice(responses)
+</textarea>
+</div>
+<div>
+<p> This section defines various repsonses to the varaible and
+    when activated the chatbot will randomly pick one of the Responses
+    to give more variety to the conversation.
+    The <code>greetings()</code> method responds to hello
+     messages, <code>about_self()</code> introduces itself, <code>play_a_game()</code> initiates 
+     a game of roshambo, and 
+     <code>another_question()</code> asks for another different question. 
+     The <code>no_match_intent()</code> method provides 
+     generic responses when the chatbot doesn't recognize 
+     the user's input.</p>
+</div>
+
+
+<div>
+<h3><b>Matching User Input to Responses</b></h3>
+</div>
+<div>
+<textarea readonly style="resize: none" rows="15" cols="200">
+    def match_reply(self, reply):
+        for key, pattern in self.introduction.items():
+            if re.search(pattern, reply):
+                if key == 'greetings' :
+                    return self.greetings()
+                elif key == 'about_self':
+                    return self.about_self()
+                elif key == 'play_a_game':
+                    return self.play_a_game()
+                elif key == 'another_question':
+                    return self.another_question()
+        if reply in self.leave_commands:
+            return "See you later!"
+        return self.no_match_intent()
+</textarea>
+</div>
+<div>
+The <code>match_reply()</code> function uses <code>re.search    
+</code> to look for keywords or patterns in the user’s reply.
+ When it finds a match, it uses the associated key to choose
+  which function to activate, and then makes the function to give a response.
+if there are more than one keyword the code at the top takes the priority.</p>
+</div>
+
+
+<div>
+<h3><b>Creating a Chatbot Instance</b></h3>
+</div>
+<div>
+<textarea readonly style="resize: none" rows="2" cols="200">
+ChatBot = RuleBot()
+</textarea>
+</div>
+<div>
+<p> This line converts the <code>RuleBot</code> class into a 
+    <code>ChatBot</code>.  The <code>RuleBot</code> class 
+    acts as a blueprint of the chatbot. In order for it to function
+    as a chatbot that can be interacted by the user, 
+    it has to be created into <code>ChatBot</code> to process
+    user messages.</p>
+</div>
+
+
+<div>
+<h3><b>Processing User Messages</b></h3>
+</div>
+<div>
+<textarea readonly style="resize: none" rows="24" cols="200">
+def get_response(message: str) -> str:
+    if message is None:
+        return ""
+    m = message.strip().lower()
+    for command in ChatBot.leave_commands:
+        if m == command:
+            return "Alright, talk to you later!"
+
+    for command in ChatBot.roshambo:
+        if m == command:
+            responses = random.choice(ChatBot.roshambo)
+            if m == responses:
+                return f"I pick {responses}, its a tie, play again pick rock, paper or scissor."
+            elif (m == "rock" and responses == "paper") or (m == "paper" and responses == "scissor") or (m == "scissor" and responses == "rock"):
+                return f"I pick {responses}, I win lets play again pick rock, paper or scissor."
+            else:
+                return f"I pick {responses}, you win, wanna play again just pick rock, paper or scissor."
+
+    for command in ChatBot.disagreeing:
+        if m == command:        
+            responses = ("Why not.", "Oh... alright.","Please.")
+            return random.choice(responses)
+    return ChatBot.match_reply(m)
+</textarea>
+</div>
+<div>
+<p>The <code>get_response()</code> function processes each user message. It first scans if there is a message sent by the User
+then it makes the words lowercase to match with the commands easier. the first command search if the user wants to leave, the second command makes user play a game of rock paper scissor with the chatbot, and the last command gives a response when the user disagrees with the chatbot. When none of the words fits it scans through the match_reply</p>
+</div>
+
+<div>
+<h3><b>Running the Chatbot Loop</b></h3>
+</div>
+<div>
+<textarea readonly style="resize: none" rows="8" cols="200">
+if __name__ == "__main__":
+    while True:
+        user_input = input("You: ")
+        if user_input:
+            print(f"ChatBot: {get_response(user_input)}")
+            if user_input.lower() in ChatBot.leave_commands:
+                break
+</textarea>
+</div>
+<div>
+<p>This section of the code allows the chatbot to run in the terminal.
+    the code <code>if __name__ == "__main__":</code> ensures 
+    that the chatbot only works in its own file and can be deleted 
+    for it to still function well. In the code a loop is 
+    created, and will stop when a <code>leave_commands</code>
+    is inputed. The loop makes it so after the user inputs the chatbot goes through the 
+    <code>get_response()</code> and sends the appropriate message and repeats.</p>
+</p>
+</div>
